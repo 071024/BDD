@@ -1,0 +1,40 @@
+-- =============================================================
+-- NODO 1 · Consultas distribuidas (ASIGNATURAS local + DOCENTES en Nodo 4)
+-- =============================================================
+
+SET LINESIZE 200
+SET PAGESIZE 100
+COLUMN NOMBRE FORMAT A32
+COLUMN DOCENTE FORMAT A32
+COLUMN ASIGNATURA FORMAT A30
+COLUMN CARGA_ACADEMICA FORMAT A16
+
+-- 1. Lectura remota completa
+SELECT * FROM DESARROLLO.DOCENTES@LINK_NODE4 ORDER BY ID_DOCENTE;
+
+-- 2. Lectura remota con proyección y filtro
+SELECT ID_DOCENTE, NOMBRE, CARGA_ACADEMICA
+FROM DESARROLLO.DOCENTES@LINK_NODE4
+WHERE CARGA_ACADEMICA = 'Carga media';
+
+-- 3. JOIN distribuido: asignaturas de 5 créditos o más con su docente
+SELECT A.NOMBRE AS ASIGNATURA,
+       A.CREDITOS,
+       D.NOMBRE AS DOCENTE,
+       D.CARGA_ACADEMICA
+FROM ASIGNATURAS A
+JOIN DESARROLLO.DOCENTES@LINK_NODE4 D
+  ON A.ID_DOCENTE = D.ID_DOCENTE
+WHERE A.CREDITOS >= 5;
+
+-- 4. Misma consulta, filtrando primero en una vista en línea
+SELECT A.NOMBRE,
+       A.CREDITOS,
+       D.NOMBRE AS DOCENTE
+FROM (
+    SELECT ID_DOCENTE, NOMBRE, CREDITOS
+    FROM ASIGNATURAS
+    WHERE CREDITOS >= 5
+) A
+JOIN DESARROLLO.DOCENTES@LINK_NODE4 D
+  ON A.ID_DOCENTE = D.ID_DOCENTE;

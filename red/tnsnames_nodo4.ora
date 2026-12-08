@@ -1,0 +1,11 @@
+# Entrada agregada en Nodo 4:
+# $ORACLE_HOME/network/admin/tnsnames.ora   (/opt/oracle/product/26ai/dbhome_1)
+# Prueba:  tnsping LINK_NODE1   ->  OK
+
+LINK_NODE1 =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = 192.168.43.201)(PORT = 1521))
+    (CONNECT_DATA =
+      (SERVICE_NAME = ORCLPDB1)
+    )
+  )
